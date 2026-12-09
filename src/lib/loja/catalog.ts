@@ -91,7 +91,7 @@ export const PRODUCTS: Product[] = [
       care: "Lavar do avesso em água fria, ciclo delicado. Não usar amaciante nem secadora.",
       warranty: "Troca grátis em até 30 dias. Garantia de 90 dias contra defeitos de fabricação.",
     },
-    images: 4,
+    images: 3,
     addedAt: "2026-12-09",
   },
   {
