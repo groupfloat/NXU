@@ -24,7 +24,7 @@ export function StoreHero() {
   return (
     <section ref={ref} className="lj-hero" id="top" data-tone="dark" aria-labelledby="lj-hero-title">
       <m.div className="lj-hero__media" style={reduce ? undefined : { scale: imgScale }}>
-        <Image src="/loja/hero-canyon.webp" alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: "72% 30%" }} />
+        <Image src="/loja/hero-canyon.jpg" alt="" fill priority quality={92} sizes="100vw" style={{ objectFit: "cover", objectPosition: "72% 30%" }} />
       </m.div>
       <div className="lj-hero__shade" />
       <m.div className="lj-hero__content" style={reduce ? undefined : { opacity, y }}>
