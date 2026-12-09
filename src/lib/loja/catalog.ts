@@ -1,0 +1,279 @@
+/**
+ * Catálogo da loja NXU.
+ *
+ * Dados estáticos enquanto não há backend de e-commerce. As imagens em /public/loja
+ * são provisórias (vindas do template de referência): troque pelos produtos reais
+ * mantendo o padrão `/loja/<slug>-<n>.webp` (proporção 4:5, fundo neutro).
+ */
+
+export type CategorySlug = "camisas" | "acessorios";
+export type CollectionSlug = "mais-vendidos" | "lancamentos";
+
+export type Product = {
+  slug: string;
+  name: string;
+  description: string;
+  category: CategorySlug;
+  collections: CollectionSlug[];
+  color: ColorSlug;
+  price: number;
+  /** Preço "de" quando o produto está em promoção. */
+  compareAt?: number;
+  isNew?: boolean;
+  sizes?: string[];
+  details?: { material?: string; care?: string; warranty?: string };
+  /** Quantidade de imagens em /public/loja/<slug>-<n>.webp */
+  images: number;
+  /** Produtos sugeridos em "Complete o look". */
+  completeTheLook?: string[];
+  /** Data de entrada no catálogo (ordenação "Mais recentes"). */
+  addedAt: string;
+};
+
+export const COLORS = {
+  preto: { label: "Preto", hex: "#000000" },
+  areia: { label: "Areia", hex: "#aea58a" },
+  verde: { label: "Verde", hex: "#2f5a3c" },
+  rosa: { label: "Rosa", hex: "#f2b9b7" },
+  azul: { label: "Azul", hex: "#1a73e8" },
+  cinza: { label: "Cinza", hex: "#b7b7b7" },
+  marinho: { label: "Marinho", hex: "#1c1f6b" },
+  laranja: { label: "Laranja", hex: "#ff7a1a" },
+  "off-white": { label: "Off-white", hex: "#efeee8" },
+} as const;
+export type ColorSlug = keyof typeof COLORS;
+
+export const SIZES = ["PP", "P", "M", "G", "GG", "XGG"];
+
+export const CATEGORIES: { slug: "todos" | CategorySlug | "sale"; label: string }[] = [
+  { slug: "todos", label: "Todos" },
+  { slug: "camisas", label: "Camisas" },
+  { slug: "acessorios", label: "Acessórios" },
+  { slug: "sale", label: "Sale" },
+];
+
+export const COLLECTIONS: { slug: CollectionSlug; label: string }[] = [
+  { slug: "mais-vendidos", label: "Mais vendidos" },
+  { slug: "lancamentos", label: "Lançamentos" },
+];
+
+const cotton = {
+  material: "100% algodão. Feito no Brasil.",
+  care: "Lavar à mão ou na máquina em ciclo delicado, água fria. Não usar alvejante. Secar à sombra.",
+  warranty: "Troca grátis em até 30 dias. Garantia de 90 dias contra defeitos de fabricação.",
+};
+const leather = {
+  material: "100% couro legítimo. Feito no Brasil.",
+  care: "Limpar com pano úmido. Não deixar exposta ao sol por longos períodos.",
+  warranty: "Garantia de 1 ano contra defeitos de fabricação.",
+};
+const steel = {
+  material: "100% aço inoxidável. Livre de BPA.",
+  care: "Lavar à mão. Não colocar na lava-louças nem no freezer.",
+  warranty: "Garantia vitalícia na vedação da tampa.",
+};
+
+export const PRODUCTS: Product[] = [
+  {
+    slug: "field-day-jersey",
+    name: "Camisa Field Days",
+    description: "A natureza encontra o neutro nesta peça em verde e bege.",
+    category: "camisas",
+    collections: ["mais-vendidos"],
+    color: "verde",
+    price: 289,
+    sizes: SIZES,
+    details: cotton,
+    images: 4,
+    addedAt: "2026-09-01",
+  },
+  {
+    slug: "dust-bowl-jersey",
+    name: "Camisa Dust Bowl",
+    description: "O bege clássico se funde ao vinho num visual atemporal, pronto para a rua.",
+    category: "camisas",
+    collections: [],
+    color: "areia",
+    price: 199,
+    compareAt: 289,
+    sizes: SIZES,
+    details: cotton,
+    images: 4,
+    addedAt: "2026-08-10",
+  },
+  {
+    slug: "after-hours-jersey",
+    name: "Camisa After Hours",
+    description: "Ondas de cobalto que se desfazem em água-marinha sob as luzes da cidade.",
+    category: "camisas",
+    collections: ["mais-vendidos"],
+    color: "azul",
+    price: 289,
+    sizes: SIZES,
+    details: cotton,
+    images: 4,
+    addedAt: "2026-08-20",
+  },
+  {
+    slug: "midnight-shift-jersey",
+    name: "Camisa Midnight Shift",
+    description: "Detalhes dourados que cortam o preto, feita para quem é dono da noite.",
+    category: "camisas",
+    collections: ["mais-vendidos", "lancamentos"],
+    color: "preto",
+    price: 319,
+    isNew: true,
+    sizes: SIZES,
+    details: cotton,
+    images: 4,
+    completeTheLook: ["football-blackout", "water-bottle-stealth"],
+    addedAt: "2026-11-15",
+  },
+  {
+    slug: "neon-nights-jersey",
+    name: "Camisa Neon Nights",
+    description: "Rosa contra marinho: perfeita para se destacar na multidão.",
+    category: "camisas",
+    collections: ["mais-vendidos"],
+    color: "rosa",
+    price: 289,
+    sizes: SIZES,
+    details: cotton,
+    images: 2,
+    addedAt: "2026-09-12",
+  },
+  {
+    slug: "heat-wave-jersey",
+    name: "Camisa Heat Wave",
+    description: "O laranja escorre para o vermelho e traz o calor do verão para o seu giro.",
+    category: "camisas",
+    collections: [],
+    color: "laranja",
+    price: 179,
+    compareAt: 289,
+    sizes: SIZES,
+    details: cotton,
+    images: 4,
+    completeTheLook: ["football-flare"],
+    addedAt: "2026-07-30",
+  },
+  {
+    slug: "football-blackout",
+    name: "Bola Blackout",
+    description: "Bola de jogo toda preta, que impõe respeito.",
+    category: "acessorios",
+    collections: [],
+    color: "preto",
+    price: 149,
+    compareAt: 219,
+    details: leather,
+    images: 2,
+    completeTheLook: ["midnight-shift-jersey", "water-bottle-stealth"],
+    addedAt: "2026-07-01",
+  },
+  {
+    slug: "gift-card",
+    name: "Gift Card",
+    description:
+      "A chave para a coleção inteira. Presenteie com NXU, válido na loja online e nas lojas físicas. Máximo de 1 por cliente.",
+    category: "acessorios",
+    collections: ["lancamentos"],
+    color: "off-white",
+    price: 250,
+    isNew: true,
+    images: 4,
+    addedAt: "2026-11-20",
+  },
+  {
+    slug: "water-bottle-stealth",
+    name: "Garrafa Stealth",
+    description: "Hidratação em preto fosco para os minimalistas.",
+    category: "acessorios",
+    collections: [],
+    color: "preto",
+    price: 129,
+    details: steel,
+    images: 2,
+    completeTheLook: ["midnight-shift-jersey", "football-blackout"],
+    addedAt: "2026-06-15",
+  },
+  {
+    slug: "football-flare",
+    name: "Bola Flare",
+    description: "Couro laranja-fogo que ilumina o campo.",
+    category: "acessorios",
+    collections: [],
+    color: "laranja",
+    price: 219,
+    details: leather,
+    images: 2,
+    completeTheLook: ["heat-wave-jersey"],
+    addedAt: "2026-06-20",
+  },
+  {
+    slug: "football-concrete",
+    name: "Bola Concrete",
+    description: "Um cinza limpo em homenagem às raízes do futebol de rua.",
+    category: "acessorios",
+    collections: ["lancamentos"],
+    color: "cinza",
+    price: 219,
+    isNew: true,
+    details: leather,
+    images: 2,
+    completeTheLook: ["water-bottle-ghost"],
+    addedAt: "2026-11-10",
+  },
+  {
+    slug: "water-bottle-ghost",
+    name: "Garrafa Ghost",
+    description: "Um cinza sutil que se move como fumaça.",
+    category: "acessorios",
+    collections: [],
+    color: "cinza",
+    price: 129,
+    details: steel,
+    images: 2,
+    completeTheLook: ["football-concrete"],
+    addedAt: "2026-06-10",
+  },
+  {
+    slug: "classic-duffel",
+    name: "Bolsa Classic Duffel",
+    description: "Visual vintage na medida certa, disponível em 4 combinações de cores.",
+    category: "acessorios",
+    collections: ["lancamentos"],
+    color: "marinho",
+    price: 349,
+    isNew: true,
+    images: 4,
+    addedAt: "2026-11-25",
+  },
+];
+
+export const getProduct = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
+
+export const productImage = (p: Pick<Product, "slug">, n: number) => `/loja/${p.slug}-${n}.webp`;
+
+/** Imagem principal do card (vista frontal) e a de hover. */
+export const cardImages = (p: Product) => ({
+  main: productImage(p, 1),
+  hover: p.images >= 2 ? productImage(p, 2) : null,
+});
+
+export const isOnSale = (p: Product) => !!p.compareAt && p.compareAt > p.price;
+
+export const discountPct = (p: Product) =>
+  isOnSale(p) ? Math.round((1 - p.price / (p.compareAt as number)) * 100) : 0;
+
+export const byCollection = (c: CollectionSlug) => PRODUCTS.filter((p) => p.collections.includes(c));
+
+export const saleProducts = () => PRODUCTS.filter(isOnSale);
+
+export const categoryLabel = (c: CategorySlug) => (c === "camisas" ? "Camisas" : "Acessórios");
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+export const formatPrice = (v: number) => brl.format(v);
+
+/** Frete grátis acima deste valor (faixa preta da home e carrinho). */
+export const FREE_SHIPPING_FROM = 499;
