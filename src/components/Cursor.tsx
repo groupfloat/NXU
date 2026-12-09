@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, m, useMotionValue, useSpring } from "framer-motion";
 
-const LABELS: Record<string, string> = { view: "VIEW", join: "JOIN" };
+const LABELS: Record<string, string> = { view: "VIEW", join: "JOIN", shop: "SHOP", add: "ADD" };
 
 /** Cursor discreto: aparece apenas sobre imagens (VIEW) e CTAs (JOIN). Desligado em touch. */
 export function Cursor() {

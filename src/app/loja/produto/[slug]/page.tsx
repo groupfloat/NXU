@@ -34,13 +34,14 @@ export default async function ProdutoPage(props: PageProps<"/loja/produto/[slug]
       <ProductView product={product} look={look} />
       <section className="lj-section">
         <SectionHead
+          eyebrow="Você também pode gostar"
           title={`Mais ${categoryLabel(product.category).toLowerCase()}`}
           href={`/loja/categoria/${product.category}`}
-          linkLabel={`Todos os ${categoryLabel(product.category).toLowerCase()}`}
+          linkLabel="Ver todos"
         />
         <div className="lj-grid lj-grid--4">
-          {more.map((p) => (
-            <ProductCard key={p.slug} product={p} />
+          {more.map((p, i) => (
+            <ProductCard key={p.slug} product={p} index={i} />
           ))}
         </div>
       </section>

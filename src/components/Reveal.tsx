@@ -8,7 +8,7 @@ export const EASE_APPLE = [0.28, 0.11, 0.32, 1] as const;
 
 type Props = {
   children: React.ReactNode;
-  as?: "div" | "p" | "span" | "h2" | "h3" | "figure";
+  as?: "div" | "p" | "span" | "h1" | "h2" | "h3" | "figure";
   delay?: number;
   y?: number;
   duration?: number;

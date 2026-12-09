@@ -16,6 +16,7 @@ import {
 } from "@/lib/loja/catalog";
 import { ProductCard } from "./ProductCard";
 import { ChevronDown, FilterIcon } from "./icons";
+import { Reveal } from "@/components/Reveal";
 
 type CatSlug = (typeof CATEGORIES)[number]["slug"];
 
@@ -121,6 +122,10 @@ export function CatalogView({ category }: { category: CatSlug }) {
   return (
     <div className="lj-catalog">
       <div className="lj-catalog__top">
+        <div>
+          <Reveal as="p" className="eyebrow lj-catalog__eyebrow" y={10}>
+            {list.length} {list.length === 1 ? "produto" : "produtos"}
+          </Reveal>
         <nav className="lj-tabs" aria-label="Categorias">
           {CATEGORIES.map((c) => (
             <Link key={c.slug} href={`/loja/categoria/${c.slug}`} aria-current={c.slug === category ? "page" : undefined}>
@@ -128,9 +133,10 @@ export function CatalogView({ category }: { category: CatSlug }) {
             </Link>
           ))}
         </nav>
+        </div>
         <div className="lj-sort" ref={sortRef}>
           <button type="button" aria-haspopup="listbox" aria-expanded={sortOpen} onClick={() => setSortOpen((v) => !v)}>
-            <span className="lj-muted">Ordenar por</span> {SORTS.find((s) => s.id === sort)?.label}
+            <span className="muted">Ordenar por</span> {SORTS.find((s) => s.id === sort)?.label}
             <ChevronDown width={18} height={18} />
           </button>
           {sortOpen ? (
@@ -196,8 +202,8 @@ export function CatalogView({ category }: { category: CatSlug }) {
               ))}
             </>)}
             {activeCount ? (
-              <button type="button" className="lj-link-btn" onClick={() => setFilters(EMPTY)}>
-                Limpar filtros
+              <button type="button" className="lj-text-btn" onClick={() => setFilters(EMPTY)}>
+                <span className="link">Limpar filtros</span>
               </button>
             ) : null}
           </div>
@@ -207,14 +213,14 @@ export function CatalogView({ category }: { category: CatSlug }) {
           {list.length ? (
             <div className="lj-grid lj-grid--3">
               {list.map((p, i) => (
-                <ProductCard key={p.slug} product={p} sizes="(max-width: 809px) 50vw, 25vw" priority={i < 3} />
+                <ProductCard key={p.slug} product={p} sizes="(max-width: 809px) 50vw, 25vw" priority={i < 3} index={i % 3} />
               ))}
             </div>
           ) : (
             <div className="lj-empty">
               <p>Nenhum produto encontrado com esses filtros.</p>
-              <button type="button" className="lj-btn lj-btn--dark" onClick={() => setFilters(EMPTY)}>
-                Limpar filtros
+              <button type="button" className="btn" data-cursor="join" onClick={() => setFilters(EMPTY)}>
+                <span className="btn__label">Limpar filtros</span>
               </button>
             </div>
           )}

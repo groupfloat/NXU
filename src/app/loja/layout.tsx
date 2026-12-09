@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { MotionProvider } from "@/components/MotionProvider";
+import { PrivacyProvider } from "@/components/PrivacySheet";
+import { Cursor } from "@/components/Cursor";
 import { StoreProvider } from "@/components/loja/StoreProvider";
 import { StoreHeader } from "@/components/loja/StoreHeader";
 import { StoreFooter } from "@/components/loja/StoreFooter";
 import { CartDrawer } from "@/components/loja/CartDrawer";
 import { SearchOverlay } from "@/components/loja/SearchOverlay";
 import "./loja.css";
-
-// Inter variável com eixo óptico: em tamanhos grandes vira "Inter Display".
-const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-loja", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Loja | NXU — NEXT YOU", template: "%s | Loja NXU" },
@@ -20,14 +19,19 @@ export const metadata: Metadata = {
 
 export default function LojaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`lj ${inter.variable}`}>
-      <StoreProvider>
-        <StoreHeader />
-        <main>{children}</main>
-        <StoreFooter />
-        <CartDrawer />
-        <SearchOverlay />
-      </StoreProvider>
-    </div>
+    <MotionProvider>
+      <PrivacyProvider>
+        <StoreProvider>
+          <div className="lj">
+            <StoreHeader />
+            <main>{children}</main>
+            <StoreFooter />
+            <CartDrawer />
+            <SearchOverlay />
+          </div>
+          <Cursor />
+        </StoreProvider>
+      </PrivacyProvider>
+    </MotionProvider>
   );
 }

@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/config/site";
-import { categoryLabel, discountPct, formatPrice, isOnSale, productImage, type Product } from "@/lib/loja/catalog";
+import { track } from "@/lib/analytics";
+import { Reveal } from "@/components/Reveal";
+import { categoryLabel, discountPct, formatPrice, FREE_SHIPPING_FROM, isOnSale, productImage, type Product } from "@/lib/loja/catalog";
 import { FavoriteButton, ProductRow } from "./ProductCard";
 import { useStore } from "./StoreProvider";
 import { MinusIcon, PlusIcon } from "./icons";
@@ -47,6 +49,7 @@ export function ProductView({ product, look }: { product: Product; look: Product
       return;
     }
     addToCart(product.slug, size, qty);
+    track("add_to_cart", { item: product.slug, size: size ?? undefined, qty, value: product.price * qty });
   };
 
   const buyNowHref = site.whatsappNumber
@@ -64,8 +67,8 @@ export function ProductView({ product, look }: { product: Product; look: Product
   return (
     <div className="lj-pdp">
       <div className="lj-pdp__info">
-        <div className="lj-pdp__sticky">
-          <nav className="lj-crumbs" aria-label="Você está em">
+        <Reveal className="lj-pdp__sticky" y={20} amount={0.05}>
+          <nav className="lj-crumbs eyebrow" aria-label="Você está em">
             <Link href="/loja">Início</Link>
             <span aria-hidden="true">/</span>
             <Link href={`/loja/categoria/${product.category}`}>{categoryLabel(product.category)}</Link>
@@ -73,22 +76,22 @@ export function ProductView({ product, look }: { product: Product; look: Product
           {badges.length ? (
             <div className="lj-pdp__badges">
               {badges.map((b) => (
-                <span key={b} className="lj-badge lj-badge--dark">
+                <span key={b} className="lj-badge lj-badge--static">
                   {b}
                 </span>
               ))}
             </div>
           ) : null}
           <div className="lj-pdp__title">
-            <h1 className="lj-h2">{product.name}</h1>
+            <h1 className="lj-title lj-pdp__name">{product.name}</h1>
             <FavoriteButton slug={product.slug} className="lj-fav lj-fav--outline" />
           </div>
           <p className="lj-pdp__price">
             {isOnSale(product) ? <s>{formatPrice(product.compareAt as number)}</s> : null}
             {formatPrice(product.price)}
-            <span className="lj-muted"> ou 3x de {formatPrice(product.price / 3)} sem juros</span>
+            <span className="muted"> ou 3x de {formatPrice(product.price / 3)} sem juros</span>
           </p>
-          <p className="lj-pdp__desc">{product.description}</p>
+          <p className="lj-lead lj-pdp__desc">{product.description}</p>
 
           {tabs.length ? (
             <div className="lj-pdp__tabs">
@@ -114,8 +117,8 @@ export function ProductView({ product, look }: { product: Product; look: Product
           ) : null}
 
           {needsSize ? (
-            <fieldset className="lj-pdp__sizes">
-              <legend className="lj-eyebrow">
+            <fieldset className="lj-pdp__sizes" data-invalid={sizeError || undefined}>
+              <legend className="eyebrow">
                 Tamanho{sizeError ? <span className="lj-error"> · escolha um tamanho</span> : null}
               </legend>
               <div>
@@ -139,7 +142,7 @@ export function ProductView({ product, look }: { product: Product; look: Product
           ) : null}
 
           <div className="lj-pdp__qty">
-            <span className="lj-eyebrow">Quantidade</span>
+            <span className="eyebrow">Quantidade</span>
             <div className="lj-qty">
               <button type="button" aria-label="Diminuir quantidade" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>
                 <MinusIcon width={16} height={16} />
@@ -152,25 +155,40 @@ export function ProductView({ product, look }: { product: Product; look: Product
           </div>
 
           <div className="lj-pdp__buttons">
-            <button type="button" className="lj-btn lj-btn--dark lj-btn--block lj-btn--lg" onClick={add}>
-              Adicionar à sacola
+            <button type="button" className="btn btn--block" data-cursor="add" onClick={add}>
+              <span className="btn__label">Adicionar à sacola</span>
+              <span className="btn__arrow" aria-hidden="true">
+                →
+              </span>
             </button>
             {buyNowHref ? (
-              <a href={buyNowHref} target="_blank" rel="noopener noreferrer" className="lj-btn lj-btn--soft lj-btn--block lj-btn--lg">
-                Comprar pelo WhatsApp
+              <a
+                href={buyNowHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--ghost btn--block"
+                data-cursor="join"
+                onClick={() => track("checkout_click", { item: product.slug, location: "pdp" })}
+              >
+                <span className="btn__label">Comprar pelo WhatsApp</span>
               </a>
             ) : null}
+            <ul className="lj-pdp__perks">
+              <li>Frete grátis acima de {formatPrice(FREE_SHIPPING_FROM).replace(",00", "")}</li>
+              <li>Troca grátis em 30 dias</li>
+              <li>Até 3x sem juros</li>
+            </ul>
           </div>
 
           {look.length ? (
             <div className="lj-pdp__look">
-              <p className="lj-eyebrow">Complete o look</p>
-              {look.map((p) => (
-                <ProductRow key={p.slug} product={p} />
+              <p className="eyebrow muted">Complete o look</p>
+              {look.map((p, i) => (
+                <ProductRow key={p.slug} product={p} index={i} />
               ))}
             </div>
           ) : null}
-        </div>
+        </Reveal>
       </div>
 
       <div className="lj-pdp__gallery">

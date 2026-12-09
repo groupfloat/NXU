@@ -8,7 +8,9 @@ export type AnalyticsEvent =
   | "waitlist_submit"
   | "waitlist_success"
   | "instagram_click"
-  | "whatsapp_confirmation_click";
+  | "whatsapp_confirmation_click"
+  | "add_to_cart"
+  | "checkout_click";
 
 type Params = Record<string, string | number | boolean | undefined>;
 
