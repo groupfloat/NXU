@@ -299,7 +299,7 @@
   padding: 0 var(--gutter) clamp(48px, 9vh, 104px);
   color: var(--white);
   overflow: hidden;
-  background: #6f6655;
+  background: #b9a68a;
 }
 .lj-hero__media {
   position: absolute;
@@ -311,7 +311,8 @@
   inset: 0;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 22%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 60%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 60%);
 }
 .lj-hero__content {
   position: relative;

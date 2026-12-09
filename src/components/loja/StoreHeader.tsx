@@ -102,7 +102,6 @@ export function StoreHeader() {
 
         <Link href="/loja" className="brand lj-header__brand" aria-label="NXU — Next You, início da loja">
           <Logo className="brand__mark" title={null} />
-          <span className="brand__sub">Next You</span>
         </Link>
 
         <div className="lj-header__actions">
