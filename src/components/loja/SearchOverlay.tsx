@@ -13,7 +13,7 @@ const norm = (s: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
 
-const SUGGESTIONS = ["Camisa", "Bola", "Garrafa", "Bolsa"];
+const SUGGESTIONS = ["Camisa", "Legging", "Bola", "Garrafa", "Bolsa"];
 
 export function SearchOverlay() {
   const { searchOpen, setSearchOpen } = useStore();

@@ -6,7 +6,7 @@
  * mantendo o padrão `/loja/<slug>-<n>.webp` (proporção 4:5, fundo neutro).
  */
 
-export type CategorySlug = "camisas" | "acessorios";
+export type CategorySlug = "camisas" | "leggings" | "acessorios";
 export type CollectionSlug = "mais-vendidos" | "lancamentos";
 
 export type Product = {
@@ -40,6 +40,7 @@ export const COLORS = {
   marinho: { label: "Marinho", hex: "#1c1f6b" },
   laranja: { label: "Laranja", hex: "#ff7a1a" },
   "off-white": { label: "Off-white", hex: "#efeee8" },
+  vinho: { label: "Vinho", hex: "#4a1f2a" },
 } as const;
 export type ColorSlug = keyof typeof COLORS;
 
@@ -48,6 +49,7 @@ export const SIZES = ["PP", "P", "M", "G", "GG", "XGG"];
 export const CATEGORIES: { slug: "todos" | CategorySlug | "sale"; label: string }[] = [
   { slug: "todos", label: "Todos" },
   { slug: "camisas", label: "Camisas" },
+  { slug: "leggings", label: "Leggings" },
   { slug: "acessorios", label: "Acessórios" },
   { slug: "sale", label: "Sale" },
 ];
@@ -75,17 +77,22 @@ const steel = {
 
 export const PRODUCTS: Product[] = [
   {
-    slug: "field-day-jersey",
-    name: "Camisa Field Days",
-    description: "A natureza encontra o neutro nesta peça em verde e bege.",
-    category: "camisas",
-    collections: ["mais-vendidos"],
-    color: "verde",
-    price: 289,
+    slug: "legging-canyon",
+    name: "Legging Canyon",
+    description: "Cintura alta, toque macio e compressão na medida para treinar, andar e ficar.",
+    category: "leggings",
+    collections: ["mais-vendidos", "lancamentos"],
+    color: "vinho",
+    price: 229,
+    isNew: true,
     sizes: SIZES,
-    details: cotton,
+    details: {
+      material: "Poliamida com elastano. Feito no Brasil.",
+      care: "Lavar do avesso em água fria, ciclo delicado. Não usar amaciante nem secadora.",
+      warranty: "Troca grátis em até 30 dias. Garantia de 90 dias contra defeitos de fabricação.",
+    },
     images: 4,
-    addedAt: "2026-09-01",
+    addedAt: "2026-12-09",
   },
   {
     slug: "dust-bowl-jersey",
@@ -270,7 +277,8 @@ export const byCollection = (c: CollectionSlug) => PRODUCTS.filter((p) => p.coll
 
 export const saleProducts = () => PRODUCTS.filter(isOnSale);
 
-export const categoryLabel = (c: CategorySlug) => (c === "camisas" ? "Camisas" : "Acessórios");
+export const categoryLabel = (c: CategorySlug) =>
+  c === "camisas" ? "Camisas" : c === "leggings" ? "Leggings" : "Acessórios";
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 export const formatPrice = (v: number) => brl.format(v);

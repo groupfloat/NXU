@@ -168,6 +168,7 @@ export function CatalogView({ category }: { category: CatSlug }) {
             {category === "todos" || category === "sale"
               ? group("tipo", "Tipo", <>
                   {check("tipo", "camisas", "Camisas")}
+                  {check("tipo", "leggings", "Leggings")}
                   {check("tipo", "acessorios", "Acessórios")}
                 </>)
               : null}
