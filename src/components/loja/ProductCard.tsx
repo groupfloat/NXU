@@ -59,7 +59,7 @@ export function ProductCard({
   const badge = badgeOf(product);
   return (
     <Reveal y={32} blur={false} amount={0.15} duration={1.1} delay={(index % 4) * 0.08}>
-      <Link href={`/loja/produto/${product.slug}`} className="lj-card" data-cursor="view">
+      <Link href={`/loja/produto/${product.slug}`} className="lj-card">
         <div className="lj-card__media frame">
           <Image src={main} alt={product.name} fill sizes={sizes} className="lj-card__img" priority={priority} />
           {hover ? <Image src={hover} alt="" fill sizes={sizes} className="lj-card__img lj-card__img--hover" /> : null}
@@ -80,7 +80,7 @@ export function ProductRow({ product, index = 0 }: { product: Product; index?: n
   const { main } = cardImages(product);
   return (
     <Reveal y={20} blur={false} amount={0.3} delay={index * 0.1}>
-      <Link href={`/loja/produto/${product.slug}`} className="lj-row" data-cursor="view">
+      <Link href={`/loja/produto/${product.slug}`} className="lj-row">
         <div className="lj-row__media frame">
           <Image src={main} alt={product.name} fill sizes="160px" />
         </div>
