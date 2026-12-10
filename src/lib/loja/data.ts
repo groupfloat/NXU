@@ -6,7 +6,9 @@ import {
   CATEGORY_SLUGS,
   COLLECTION_SLUGS,
   COLORS,
+  MAX_COLOR_VARIANTS,
   STATIC_PRODUCTS,
+  type ColorVariant,
   type CategorySlug,
   type CollectionSlug,
   type ColorSlug,
@@ -29,6 +31,8 @@ export type ProductRow = {
   category: string;
   collections: string[];
   color: string;
+  /** [{ color, images }] das outras cores. Coluna nova (migração 20261211): pode faltar em bancos antigos. */
+  variants?: { color?: unknown; images?: unknown }[] | null;
   price: number | string;
   compare_at: number | string | null;
   is_new: boolean;
@@ -43,8 +47,27 @@ export type ProductRow = {
   updated_at: string;
 };
 
-export const PRODUCT_COLUMNS =
+export const PRODUCT_COLUMNS_BASE =
   "id,slug,name,description,category,collections,color,price,compare_at,is_new,sizes,details,images,complete_the_look,status,stock,position,created_at,updated_at";
+export const PRODUCT_COLUMNS = `${PRODUCT_COLUMNS_BASE},variants`;
+
+/** Erro do PostgREST/Postgres quando a coluna `variants` ainda não existe (migração não aplicada). */
+export const isMissingVariants = (e: { code?: string; message?: string } | null | undefined) =>
+  !!e && (e.code === "42703" || e.code === "PGRST204") && /variants/.test(e.message ?? "");
+
+export function parseVariants(raw: ProductRow["variants"], main: string): ColorVariant[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>([main]);
+  const out: ColorVariant[] = [];
+  for (const v of raw) {
+    const color = typeof v?.color === "string" ? v.color : "";
+    if (!(color in COLORS) || seen.has(color)) continue;
+    seen.add(color);
+    const images = Array.isArray(v.images) ? v.images.filter((u): u is string => typeof u === "string").slice(0, 12) : [];
+    out.push({ color: color as ColorSlug, images });
+  }
+  return out.slice(0, MAX_COLOR_VARIANTS);
+}
 
 const isCategory = (v: string): v is CategorySlug => (CATEGORY_SLUGS as readonly string[]).includes(v);
 const isCollection = (v: string): v is CollectionSlug => (COLLECTION_SLUGS as readonly string[]).includes(v);
@@ -60,6 +83,7 @@ export function rowToProduct(r: ProductRow): Product {
     category: isCategory(r.category) ? r.category : "acessorios",
     collections: (r.collections ?? []).filter(isCollection),
     color: isColor(r.color) ? r.color : "preto",
+    variants: parseVariants(r.variants, r.color),
     price: Number(r.price),
     compareAt,
     isNew: r.is_new,
@@ -86,17 +110,21 @@ export const getCatalog = cache(async (): Promise<Product[]> => {
         fetch: (input, init) => fetch(input, { ...init, next: { tags: [CATALOG_TAG], revalidate: CATALOG_TTL } }),
       },
     });
-    const { data, error } = await supabase
-      .from("nxu_products")
-      .select(PRODUCT_COLUMNS)
-      .eq("status", "active")
-      .order("position", { ascending: true })
-      .order("created_at", { ascending: false });
+    const query = (cols: string) =>
+      supabase
+        .from("nxu_products")
+        .select(cols)
+        .eq("status", "active")
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: false });
+    let { data, error } = await query(PRODUCT_COLUMNS);
+    // Banco sem a coluna de cores (migração 20261211 ainda não aplicada): segue sem variações.
+    if (isMissingVariants(error)) ({ data, error } = await query(PRODUCT_COLUMNS_BASE));
     if (error || !data) {
       console.error("[loja] catálogo do banco indisponível, usando o estático:", error?.message);
       return STATIC_PRODUCTS;
     }
-    return (data as ProductRow[]).map(rowToProduct);
+    return (data as unknown as ProductRow[]).map(rowToProduct);
   } catch (e) {
     console.error("[loja] falha ao ler o catálogo, usando o estático:", e);
     return STATIC_PRODUCTS;

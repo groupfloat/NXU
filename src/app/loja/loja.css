@@ -1136,6 +1136,69 @@
   height: 44px;
   min-width: 56px;
 }
+.lj-pdp__color-name {
+  color: var(--ink);
+}
+.lj-swatch {
+  position: relative;
+  cursor: pointer;
+}
+.lj-swatch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.lj-swatch span {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 17, 17, 0.14),
+    0 0 0 3px var(--bg),
+    0 0 0 4px transparent;
+  transition: box-shadow 0.25s var(--ease-apple), transform 0.2s var(--ease-apple);
+}
+.lj-swatch:hover span {
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 17, 17, 0.14),
+    0 0 0 3px var(--bg),
+    0 0 0 4px var(--line-dark);
+}
+.lj-swatch input:checked + span {
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 17, 17, 0.14),
+    0 0 0 3px var(--bg),
+    0 0 0 4px var(--ink);
+}
+.lj-swatch input:focus-visible + span {
+  outline: 1px solid var(--ink);
+  outline-offset: 6px;
+}
+.lj-swatch:active span {
+  transform: scale(var(--press));
+}
+.lj-pdp__colors > div {
+  gap: 12px;
+  padding-left: 4px;
+}
+.lj-card__colors {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+.lj-card__colors i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.16);
+}
+.lj-card__colors em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--grey);
+}
 .lj-pdp__sizes[data-invalid] > div {
   animation: nxu-shake 0.45s var(--ease-apple);
 }

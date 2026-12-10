@@ -6,7 +6,19 @@ import { useEffect, useRef, useState } from "react";
 import { site } from "@/config/site";
 import { track } from "@/lib/analytics";
 import { Reveal } from "@/components/Reveal";
-import { categoryLabel, discountPct, formatPrice, FREE_SHIPPING_FROM, isOnSale, productImage, type Product } from "@/lib/loja/catalog";
+import {
+  categoryLabel,
+  COLORS,
+  discountPct,
+  formatPrice,
+  FREE_SHIPPING_FROM,
+  imagesForColor,
+  isOnSale,
+  productColors,
+  productImage,
+  type ColorSlug,
+  type Product,
+} from "@/lib/loja/catalog";
 import { FavoriteButton, ProductRow } from "./ProductCard";
 import { useStore } from "./StoreProvider";
 import { MinusIcon, PlusIcon } from "./icons";
@@ -25,8 +37,23 @@ export function ProductView({ product, look }: { product: Product; look: Product
   const [qty, setQty] = useState(1);
   const [sizeError, setSizeError] = useState(false);
   const [active, setActive] = useState(0);
-  const imgs = product.images.length ? product.images : [productImage(product, 1)];
+  const colors = productColors(product);
+  const multiColor = colors.length > 1;
+  const [color, setColor] = useState<ColorSlug>(product.color);
+  const colorImgs = imagesForColor(product, color);
+  const imgs = colorImgs.length ? colorImgs : [productImage(product, 1)];
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const gallery = useRef<HTMLDivElement>(null);
+
+  const pickColor = (c: ColorSlug) => {
+    if (c === color) return;
+    setColor(c);
+    setActive(0);
+    // Volta a galeria para a 1ª foto da nova cor (no mobile ela rola na horizontal).
+    gallery.current?.scrollTo({ left: 0 });
+    const top = gallery.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top, behavior: "smooth" });
+  };
 
   // Destaca a miniatura da foto que está na tela.
   useEffect(() => {
@@ -40,7 +67,7 @@ export function ProductView({ product, look }: { product: Product; look: Product
     );
     refs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
-  }, [product.slug]);
+  }, [product.slug, color]);
 
   const needsSize = !!product.sizes?.length;
   const add = () => {
@@ -48,13 +75,17 @@ export function ProductView({ product, look }: { product: Product; look: Product
       setSizeError(true);
       return;
     }
-    addToCart(product.slug, size, qty);
+    addToCart(product.slug, size, qty, multiColor ? color : null);
     track("add_to_cart", { item: product.slug, size: size ?? undefined, qty, value: product.price * qty });
   };
 
   const buyNowHref = site.whatsappNumber
     ? `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(
-        `Olá! Quero comprar: ${qty}x ${product.name}${size ? ` (${size})` : ""} — ${formatPrice(product.price * qty)}`,
+        `Olá! Quero comprar: ${qty}x ${product.name}${
+          [multiColor ? COLORS[color].label : null, size].filter(Boolean).length
+            ? ` (${[multiColor ? COLORS[color].label : null, size].filter(Boolean).join(", ")})`
+            : ""
+        } — ${formatPrice(product.price * qty)}`,
       )}`
     : null;
 
@@ -114,6 +145,22 @@ export function ProductView({ product, look }: { product: Product; look: Product
                 {tab ? product.details?.[tab] : null}
               </p>
             </div>
+          ) : null}
+
+          {multiColor ? (
+            <fieldset className="lj-pdp__sizes lj-pdp__colors">
+              <legend className="eyebrow">
+                Cor <span className="lj-pdp__color-name">· {COLORS[color].label}</span>
+              </legend>
+              <div>
+                {colors.map((c) => (
+                  <label key={c} className="lj-swatch" title={COLORS[c].label}>
+                    <input type="radio" name="color" value={c} checked={color === c} onChange={() => pickColor(c)} aria-label={COLORS[c].label} />
+                    <span style={{ background: COLORS[c].hex }} />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           ) : null}
 
           {needsSize ? (
@@ -191,7 +238,7 @@ export function ProductView({ product, look }: { product: Product; look: Product
         </Reveal>
       </div>
 
-      <div className="lj-pdp__gallery">
+      <div className="lj-pdp__gallery" ref={gallery}>
         {imgs.map((src, i) => (
           <div
             key={src}

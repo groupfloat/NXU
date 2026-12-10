@@ -17,7 +17,10 @@ export type Product = {
   description: string;
   category: CategorySlug;
   collections: CollectionSlug[];
+  /** Cor principal: a das fotos em `images`. */
   color: ColorSlug;
+  /** Outras cores disponíveis, cada uma com as próprias fotos (vazio = usa as fotos principais). */
+  variants?: ColorVariant[];
   price: number;
   /** Preço "de" quando o produto está em promoção. */
   compareAt?: number;
@@ -45,6 +48,21 @@ export const COLORS = {
   vinho: { label: "Vinho", hex: "#4a1f2a" },
 } as const;
 export type ColorSlug = keyof typeof COLORS;
+export type ColorVariant = { color: ColorSlug; images: string[] };
+export const MAX_COLOR_VARIANTS = 9;
+
+/** Todas as cores do produto, a principal primeiro. */
+export const productColors = (p: Pick<Product, "color" | "variants">): ColorSlug[] => [
+  p.color,
+  ...(p.variants ?? []).map((v) => v.color).filter((c) => c !== p.color),
+];
+
+/** Fotos de uma cor; sem fotos próprias, usa as principais. */
+export function imagesForColor(p: Pick<Product, "color" | "variants" | "images">, color: ColorSlug | null | undefined): string[] {
+  if (!color || color === p.color) return p.images;
+  const own = p.variants?.find((v) => v.color === color)?.images ?? [];
+  return own.length ? own : p.images;
+}
 
 export const SIZES = ["PP", "P", "M", "G", "GG", "XGG"];
 

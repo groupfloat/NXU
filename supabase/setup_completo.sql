@@ -4,7 +4,8 @@
 -- Junta, na ordem, as migrações de supabase/migrations:
 --   1. 20261002000000_nxu_waitlist.sql  → waitlist, admins, rate limit, RPCs
 --   2. 20261210000000_nxu_products.sql  → produtos da loja, bucket de fotos, seed
--- e termina com o passo 3 (segredo da API e usuário admin), que você edita antes de rodar.
+--   3. 20261211000000_nxu_product_variants.sql → várias cores por produto, com fotos por cor
+-- e termina com a configuração (segredo da API e usuário admin), que você edita antes de rodar.
 --
 -- Como usar: Supabase → SQL Editor → New query → cole tudo → ajuste o passo 3 → Run.
 -- Pode rodar de novo sem quebrar (idempotente): não duplica tabelas, policies nem produtos.
@@ -405,6 +406,25 @@ values
 on conflict (slug) do nothing;
 
 -- ═════════════════════════════════════════════════════════════
+-- 2b. CORES DOS PRODUTOS
+-- ═════════════════════════════════════════════════════════════
+-- NXU — NEXT YOU · Cores dos produtos
+-- Cada produto tem uma cor principal (coluna color, fotos em images) e pode ter outras cores,
+-- cada uma com as próprias fotos: variants = [{ "color": "preto", "images": ["https://…"] }, …].
+-- Cor sem fotos próprias usa as fotos principais na loja.
+-- As regras de acesso (RLS) da tabela continuam valendo; nada muda nas policies.
+
+alter table public.nxu_products
+  add column if not exists variants jsonb not null default '[]'::jsonb;
+
+alter table public.nxu_products drop constraint if exists nxu_products_variants_check;
+alter table public.nxu_products
+  add constraint nxu_products_variants_check
+  check (jsonb_typeof(variants) = 'array' and jsonb_array_length(variants) <= 9);
+
+-- Faz a API (PostgREST) enxergar a coluna nova na hora.
+
+-- ═════════════════════════════════════════════════════════════
 -- 3. CONFIGURAÇÃO (edite os dois valores abaixo antes de rodar)
 -- ═════════════════════════════════════════════════════════════
 
@@ -432,6 +452,9 @@ select id from auth.users where email = 'admin@seudominio.com'
 on conflict (user_id) do nothing;
 
 commit;
+
+-- Faz a API (PostgREST) enxergar as colunas novas na hora.
+notify pgrst, 'reload schema';
 
 -- Conferência rápida (rode depois, separado):
 --   select count(*) as produtos from public.nxu_products;               -- 13

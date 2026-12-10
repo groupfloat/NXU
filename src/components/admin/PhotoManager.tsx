@@ -35,6 +35,7 @@ export function PhotoManager({
   folder,
   disabled,
   error,
+  compact,
 }: {
   images: string[];
   onChange: (next: string[], removed?: string) => void;
@@ -43,6 +44,8 @@ export function PhotoManager({
   /** Modo demonstração: sem Supabase não há onde enviar. */
   disabled?: boolean;
   error?: string;
+  /** Versão menor, para as fotos de cada cor. */
+  compact?: boolean;
 }) {
   const [uploading, setUploading] = useState<Uploading[]>([]);
   const [dragFile, setDragFile] = useState(false);
@@ -92,7 +95,7 @@ export function PhotoManager({
   };
 
   return (
-    <div className="pa-photos-mgr">
+    <div className={compact ? "pa-photos-mgr pa-photos-mgr--compact" : "pa-photos-mgr"}>
       <div
         className="pa-drop"
         data-over={dragFile || undefined}
@@ -118,7 +121,9 @@ export function PhotoManager({
           </button>
         </p>
         <small>
-          {disabled
+          {compact && !disabled
+            ? "Fotos desta cor · proporção 4:5 · até 12"
+            : disabled
             ? "Envio desativado no modo demonstração."
             : "JPG, PNG ou WebP · otimizadas para WebP até 2000px · proporção ideal 4:5 · até 12 fotos"}
         </small>
@@ -165,7 +170,7 @@ export function PhotoManager({
               <span className="pa-shot__img">
                 <Image src={src} alt={`Foto ${i + 1}`} fill sizes="(max-width: 809px) 45vw, 160px" />
               </span>
-              {i < 2 ? <em className="pa-shot__tag">{i === 0 ? "Principal" : "Hover"}</em> : null}
+              {i < 2 && !compact ? <em className="pa-shot__tag">{i === 0 ? "Principal" : "Hover"}</em> : null}
               <span className="pa-shot__n">{i + 1}</span>
               <div className="pa-shot__actions">
                 {i > 0 ? (

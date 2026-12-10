@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { site } from "@/config/site";
 import { track } from "@/lib/analytics";
-import { cardImages, formatPrice, FREE_SHIPPING_FROM } from "@/lib/loja/catalog";
+import { cardImages, COLORS, formatPrice, FREE_SHIPPING_FROM, imagesForColor, type ColorSlug } from "@/lib/loja/catalog";
 import { LinkButton } from "./LinkButton";
 import { useStore } from "./StoreProvider";
 import { CloseIcon, MinusIcon, PlusIcon } from "./icons";
+
+const colorName = (c?: string | null) => (c ? (COLORS[c as ColorSlug]?.label ?? null) : null);
 
 export function CartDrawer() {
   const { cart, cartOpen, setCartOpen, setQty, removeFromCart, cartCount, getProduct } = useStore();
@@ -39,7 +41,10 @@ export function CartDrawer() {
 
   const checkoutText = [
     "Olá! Quero finalizar este pedido na loja NXU:",
-    ...lines.map((l) => `• ${l.qty}x ${l.product.name}${l.size ? ` (${l.size})` : ""} — ${formatPrice(l.product.price * l.qty)}`),
+    ...lines.map((l) => {
+      const opts = [colorName(l.color), l.size].filter(Boolean).join(", ");
+      return `• ${l.qty}x ${l.product.name}${opts ? ` (${opts})` : ""} — ${formatPrice(l.product.price * l.qty)}`;
+    }),
     `Subtotal: ${formatPrice(subtotal)}`,
   ].join("\n");
   const checkoutHref = site.whatsappNumber
@@ -91,27 +96,36 @@ export function CartDrawer() {
             </div>
             <ul className="lj-drawer__list">
               {lines.map((l) => (
-                <li key={`${l.slug}-${l.size}`} className="lj-line">
+                <li key={`${l.slug}-${l.size}-${l.color ?? ""}`} className="lj-line">
                   <Link href={`/loja/produto/${l.slug}`} className="lj-line__media frame" onClick={close} tabIndex={ti}>
-                    <Image src={cardImages(l.product).main} alt={l.product.name} fill sizes="88px" />
+                    <Image
+                      src={(l.color ? imagesForColor(l.product, l.color as ColorSlug)[0] : null) ?? cardImages(l.product).main}
+                      alt={l.product.name}
+                      fill
+                      sizes="88px"
+                    />
                   </Link>
                   <div className="lj-line__info">
                     <div className="lj-line__top">
                       <span>{l.product.name}</span>
                       <span>{formatPrice(l.product.price * l.qty)}</span>
                     </div>
-                    {l.size ? <span className="lj-line__meta eyebrow">Tamanho {l.size}</span> : null}
+                    {l.size || colorName(l.color) ? (
+                      <span className="lj-line__meta eyebrow">
+                        {[colorName(l.color), l.size ? `Tamanho ${l.size}` : null].filter(Boolean).join(" · ")}
+                      </span>
+                    ) : null}
                     <div className="lj-line__bottom">
                       <div className="lj-qty lj-qty--sm">
-                        <button type="button" aria-label="Diminuir" onClick={() => setQty(l.slug, l.size, l.qty - 1)} tabIndex={ti}>
+                        <button type="button" aria-label="Diminuir" onClick={() => setQty(l.slug, l.size, l.qty - 1, l.color)} tabIndex={ti}>
                           <MinusIcon width={14} height={14} />
                         </button>
                         <span aria-live="polite">{l.qty}</span>
-                        <button type="button" aria-label="Aumentar" onClick={() => setQty(l.slug, l.size, l.qty + 1)} tabIndex={ti}>
+                        <button type="button" aria-label="Aumentar" onClick={() => setQty(l.slug, l.size, l.qty + 1, l.color)} tabIndex={ti}>
                           <PlusIcon width={14} height={14} />
                         </button>
                       </div>
-                      <button type="button" className="lj-text-btn" onClick={() => removeFromCart(l.slug, l.size)} tabIndex={ti}>
+                      <button type="button" className="lj-text-btn" onClick={() => removeFromCart(l.slug, l.size, l.color)} tabIndex={ti}>
                         <span className="link">Remover</span>
                       </button>
                     </div>

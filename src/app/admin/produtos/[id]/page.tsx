@@ -6,7 +6,7 @@ import { getAdminContext, listAdminProducts } from "@/lib/admin-products";
 
 export default async function EditarProduto(props: PageProps<"/admin/produtos/[id]">) {
   const { id } = await props.params;
-  const [ctx, { rows }] = await Promise.all([getAdminContext(), listAdminProducts()]);
+  const [ctx, { rows, variantsMissing }] = await Promise.all([getAdminContext(), listAdminProducts()]);
   const row = rows.find((r) => r.id === id);
   if (!row) notFound();
   return (
@@ -26,6 +26,7 @@ export default async function EditarProduto(props: PageProps<"/admin/produtos/[i
         row={row}
         others={rows.filter((r) => r.id !== row.id).map((r) => ({ slug: r.slug, name: r.name }))}
         demo={ctx.mode === "demo"}
+        variantsMissing={variantsMissing}
       />
     </>
   );

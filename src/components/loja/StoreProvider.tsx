@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Product } from "@/lib/loja/catalog";
 
-export type CartLine = { slug: string; size: string | null; qty: number };
+/** `color` só vem preenchida em produtos com mais de uma cor. */
+export type CartLine = { slug: string; size: string | null; qty: number; color?: string | null };
 
 type Store = {
   /** Produtos ativos, carregados no servidor pelo layout da loja. */
@@ -12,9 +13,9 @@ type Store = {
   cart: CartLine[];
   favorites: string[];
   cartCount: number;
-  addToCart: (slug: string, size: string | null, qty: number) => void;
-  setQty: (slug: string, size: string | null, qty: number) => void;
-  removeFromCart: (slug: string, size: string | null) => void;
+  addToCart: (slug: string, size: string | null, qty: number, color?: string | null) => void;
+  setQty: (slug: string, size: string | null, qty: number, color?: string | null) => void;
+  removeFromCart: (slug: string, size: string | null, color?: string | null) => void;
   clearCart: () => void;
   isFavorite: (slug: string) => boolean;
   toggleFavorite: (slug: string) => void;
@@ -66,25 +67,28 @@ export function StoreProvider({ products, children }: { products: Product[]; chi
     };
   }, [cartOpen, searchOpen]);
 
-  const same = (l: CartLine, slug: string, size: string | null) => l.slug === slug && l.size === size;
+  const same = (l: CartLine, slug: string, size: string | null, color?: string | null) =>
+    l.slug === slug && l.size === size && (l.color ?? null) === (color ?? null);
 
-  const addToCart = useCallback((slug: string, size: string | null, qty: number) => {
+  const addToCart = useCallback((slug: string, size: string | null, qty: number, color?: string | null) => {
     setCart((c) =>
-      c.some((l) => same(l, slug, size))
-        ? c.map((l) => (same(l, slug, size) ? { ...l, qty: Math.min(99, l.qty + qty) } : l))
-        : [...c, { slug, size, qty }],
+      c.some((l) => same(l, slug, size, color))
+        ? c.map((l) => (same(l, slug, size, color) ? { ...l, qty: Math.min(99, l.qty + qty) } : l))
+        : [...c, { slug, size, qty, color: color ?? null }],
     );
     setCartOpen(true);
   }, []);
 
-  const setQty = useCallback((slug: string, size: string | null, qty: number) => {
+  const setQty = useCallback((slug: string, size: string | null, qty: number, color?: string | null) => {
     setCart((c) =>
-      qty <= 0 ? c.filter((l) => !same(l, slug, size)) : c.map((l) => (same(l, slug, size) ? { ...l, qty: Math.min(99, qty) } : l)),
+      qty <= 0
+        ? c.filter((l) => !same(l, slug, size, color))
+        : c.map((l) => (same(l, slug, size, color) ? { ...l, qty: Math.min(99, qty) } : l)),
     );
   }, []);
 
-  const removeFromCart = useCallback((slug: string, size: string | null) => {
-    setCart((c) => c.filter((l) => !same(l, slug, size)));
+  const removeFromCart = useCallback((slug: string, size: string | null, color?: string | null) => {
+    setCart((c) => c.filter((l) => !same(l, slug, size, color)));
   }, []);
 
   const toggleFavorite = useCallback((slug: string) => {

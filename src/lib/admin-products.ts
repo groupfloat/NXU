@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createSessionClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin-query";
 import { STATIC_PRODUCTS } from "@/lib/loja/catalog";
-import { PRODUCT_COLUMNS, type ProductRow } from "@/lib/loja/data";
+import { isMissingVariants, PRODUCT_COLUMNS, PRODUCT_COLUMNS_BASE, type ProductRow } from "@/lib/loja/data";
 
 export type AdminContext =
   | { mode: "live"; email: string; supabase: Awaited<ReturnType<typeof createSessionClient>> }
@@ -35,6 +35,7 @@ const demoRows = (): ProductRow[] =>
     category: p.category,
     collections: p.collections,
     color: p.color,
+    variants: p.variants ?? [],
     price: p.price,
     compare_at: p.compareAt ?? null,
     is_new: !!p.isNew,
@@ -50,15 +51,19 @@ const demoRows = (): ProductRow[] =>
   }));
 
 /** Todos os produtos (inclusive rascunhos e arquivados) para o painel. */
-export const listAdminProducts = cache(async (): Promise<{ rows: ProductRow[]; error?: string }> => {
+export const listAdminProducts = cache(async (): Promise<{ rows: ProductRow[]; error?: string; variantsMissing?: boolean }> => {
   const ctx = await getAdminContext();
   if (ctx.mode === "demo") return { rows: demoRows() };
   if (ctx.mode !== "live") return { rows: [] };
-  const { data, error } = await ctx.supabase
-    .from("nxu_products")
-    .select(PRODUCT_COLUMNS)
-    .order("position", { ascending: true })
-    .order("created_at", { ascending: false });
+  const query = (cols: string) =>
+    ctx.supabase
+      .from("nxu_products")
+      .select(cols)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: false });
+  let { data, error } = await query(PRODUCT_COLUMNS);
+  const variantsMissing = isMissingVariants(error);
+  if (variantsMissing) ({ data, error } = await query(PRODUCT_COLUMNS_BASE));
   if (error) {
     const missing = error.code === "42P01" || /nxu_products/.test(error.message);
     return {
@@ -68,5 +73,5 @@ export const listAdminProducts = cache(async (): Promise<{ rows: ProductRow[]; e
         : error.message,
     };
   }
-  return { rows: (data as ProductRow[]) ?? [] };
+  return { rows: (data as unknown as ProductRow[]) ?? [], variantsMissing };
 });

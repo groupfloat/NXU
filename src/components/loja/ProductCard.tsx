@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
-import { cardImages, discountPct, formatPrice, isOnSale, type Product } from "@/lib/loja/catalog";
+import { cardImages, COLORS, discountPct, formatPrice, isOnSale, productColors, type Product } from "@/lib/loja/catalog";
 import { useStore } from "./StoreProvider";
 import { HeartIcon } from "./icons";
 
@@ -57,6 +57,7 @@ export function ProductCard({
 }) {
   const { main, hover } = cardImages(product);
   const badge = badgeOf(product);
+  const colors = productColors(product);
   return (
     <Reveal y={32} blur={false} amount={0.15} duration={1.1} delay={(index % 4) * 0.08}>
       <Link href={`/loja/produto/${product.slug}`} className="lj-card">
@@ -70,6 +71,14 @@ export function ProductCard({
           <span className="lj-card__name">{product.name}</span>
           <Price product={product} />
         </div>
+        {colors.length > 1 ? (
+          <span className="lj-card__colors" aria-label={`${colors.length} cores: ${colors.map((c) => COLORS[c].label).join(", ")}`}>
+            {colors.slice(0, 5).map((c) => (
+              <i key={c} style={{ background: COLORS[c].hex }} aria-hidden="true" />
+            ))}
+            {colors.length > 5 ? <em aria-hidden="true">+{colors.length - 5}</em> : null}
+          </span>
+        ) : null}
       </Link>
     </Reveal>
   );

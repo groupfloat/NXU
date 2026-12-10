@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { deleteProduct, saveProduct, type ProductInput } from "@/app/admin/produtos/actions";
-import { CATEGORIES, COLLECTIONS, COLORS, PLACEHOLDER_IMAGE, SIZES, type ColorSlug } from "@/lib/loja/catalog";
+import { CATEGORIES, COLLECTIONS, COLORS, MAX_COLOR_VARIANTS, PLACEHOLDER_IMAGE, SIZES, type ColorSlug } from "@/lib/loja/catalog";
 import type { ProductRow, ProductStatus } from "@/lib/loja/data";
 import { money, slugify, STATUS_HINT, STATUS_LABEL } from "./format";
 import { IArrowLeft, IExternal, ITrash } from "./icons";
@@ -21,6 +21,7 @@ const EMPTY: ProductInput = {
   category: "camisas",
   collections: [],
   color: "preto",
+  variants: [],
   price: 0,
   compareAt: null,
   isNew: true,
@@ -41,6 +42,11 @@ const fromRow = (r: ProductRow): ProductInput => ({
   category: r.category,
   collections: r.collections,
   color: r.color,
+  variants: Array.isArray(r.variants)
+    ? r.variants
+        .filter((v) => typeof v?.color === "string" && v.color !== r.color)
+        .map((v) => ({ color: v.color as string, images: Array.isArray(v.images) ? (v.images as string[]) : [] }))
+    : [],
   price: Number(r.price),
   compareAt: r.compare_at == null ? null : Number(r.compare_at),
   isNew: r.is_new,
@@ -74,11 +80,14 @@ export function ProductEditor({
   row,
   others,
   demo,
+  variantsMissing,
 }: {
   row?: ProductRow;
   /** Outros produtos, para "Complete o look". */
   others: Option[];
   demo: boolean;
+  /** Banco ainda sem a coluna de cores (migração 20261211 pendente). */
+  variantsMissing?: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -108,6 +117,49 @@ export function ProductEditor({
   };
   const toggle = (k: "collections" | "sizes" | "completeTheLook", v: string) =>
     set(k, p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v]);
+
+  const ALL_COLORS = Object.keys(COLORS) as ColorSlug[];
+  const colorLabel = (c: string) => COLORS[c as ColorSlug]?.label ?? c;
+  const colorHex = (c: string) => COLORS[c as ColorSlug]?.hex ?? "#ccc";
+  const clearColorError = () => setFields((f) => (f.color ? { ...f, color: "" } : f));
+
+  /** Liga/desliga uma cor extra. A principal só sai trocando de principal antes. */
+  const toggleColor = (c: ColorSlug) => {
+    if (c === p.color) return;
+    clearColorError();
+    setP((x) => {
+      const has = x.variants.find((v) => v.color === c);
+      if (has)
+        return {
+          ...x,
+          variants: x.variants.filter((v) => v.color !== c),
+          removedImages: [...x.removedImages, ...has.images],
+        };
+      if (x.variants.length >= MAX_COLOR_VARIANTS) return x;
+      return { ...x, variants: [...x.variants, { color: c, images: [] }] };
+    });
+  };
+
+  /** Torna uma cor a principal: as fotos dela passam para o card Fotos (e vice-versa). */
+  const makePrincipal = (c: string) => {
+    clearColorError();
+    setP((x) => {
+      const i = x.variants.findIndex((v) => v.color === c);
+      if (i < 0) return x;
+      const v = x.variants[i];
+      const swap = v.images.length > 0;
+      const next = [...x.variants];
+      next[i] = { color: x.color, images: swap ? x.images : [] };
+      return { ...x, color: c, images: swap ? v.images : x.images, variants: next };
+    });
+  };
+
+  const setVariantImages = (c: string, images: string[], removed?: string) =>
+    setP((x) => ({
+      ...x,
+      variants: x.variants.map((v) => (v.color === c ? { ...v, images } : v)),
+      removedImages: removed ? [...x.removedImages, removed] : x.removedImages,
+    }));
 
   const price = parseMoney(priceText);
   const compare = parseMoney(compareText);
@@ -243,24 +295,6 @@ export function ProductEditor({
               </select>
               {err("category")}
             </label>
-            <div className="pa-input">
-              <span>Cor</span>
-              <div className="pa-colors" role="radiogroup" aria-label="Cor">
-                {(Object.keys(COLORS) as ColorSlug[]).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={p.color === c}
-                    title={COLORS[c].label}
-                    aria-label={COLORS[c].label}
-                    style={{ background: COLORS[c].hex }}
-                    onClick={() => set("color", c)}
-                  />
-                ))}
-              </div>
-              <small className="pa-muted">{COLORS[p.color as ColorSlug]?.label}</small>
-            </div>
           </div>
         </section>
 
@@ -301,6 +335,89 @@ export function ProductEditor({
               {err("stock")}
             </label>
           </div>
+        </section>
+
+        <section className="pa-card pa-form-card" aria-labelledby="f-colors">
+          <header className="pa-card__head">
+            <h2 id="f-colors">
+              Cores <span>({1 + p.variants.length})</span>
+            </h2>
+            <p className="pa-muted">A principal usa as fotos do card Fotos · as outras podem ter fotos próprias</p>
+          </header>
+          <div className="pa-pills" role="group" aria-label="Cores disponíveis">
+            {ALL_COLORS.map((c) => {
+              const principal = c === p.color;
+              const on = principal || p.variants.some((v) => v.color === c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  className="pa-pill pa-pill--color"
+                  aria-pressed={on}
+                  data-principal={principal || undefined}
+                  title={principal ? "Cor principal: torne outra cor principal para removê-la" : undefined}
+                  onClick={() => toggleColor(c)}
+                >
+                  <i style={{ background: colorHex(c) }} aria-hidden="true" />
+                  {colorLabel(c)}
+                </button>
+              );
+            })}
+          </div>
+          {err("color")}
+          {variantsMissing && p.variants.length ? (
+            <p className="pa-alert pa-alert--sm">
+              Para salvar mais de uma cor, aplique a migração <code>20261211000000_nxu_product_variants.sql</code> no Supabase.
+            </p>
+          ) : null}
+
+          <ul className="pa-variants">
+            <li className="pa-variant">
+              <div className="pa-variant__head">
+                <i className="pa-variant__dot" style={{ background: colorHex(p.color) }} aria-hidden="true" />
+                <strong>{colorLabel(p.color)}</strong>
+                <span className="pa-chip">Principal</span>
+                <span className="pa-muted pa-variant__meta">
+                  {p.images.length ? `${p.images.length} foto${p.images.length > 1 ? "s" : ""} no card Fotos` : "Envie as fotos no card Fotos"}
+                </span>
+                <a href="#fotos" className="pa-link">
+                  Ver fotos
+                </a>
+              </div>
+            </li>
+            {p.variants.map((v) => (
+              <li key={v.color} className="pa-variant">
+                <div className="pa-variant__head">
+                  <i className="pa-variant__dot" style={{ background: colorHex(v.color) }} aria-hidden="true" />
+                  <strong>{colorLabel(v.color)}</strong>
+                  <span className="pa-muted pa-variant__meta">
+                    {v.images.length
+                      ? `${v.images.length}/12 foto${v.images.length > 1 ? "s" : ""}`
+                      : "Sem fotos próprias: a loja mostra as da cor principal"}
+                  </span>
+                  <button type="button" className="pa-link" onClick={() => makePrincipal(v.color)}>
+                    Tornar principal
+                  </button>
+                  <button
+                    type="button"
+                    className="pa-icon-btn is-danger"
+                    onClick={() => toggleColor(v.color as ColorSlug)}
+                    aria-label={`Remover a cor ${colorLabel(v.color)}`}
+                    title="Remover cor"
+                  >
+                    <ITrash />
+                  </button>
+                </div>
+                <PhotoManager
+                  compact
+                  images={v.images}
+                  folder={p.slug || slugify(p.name)}
+                  disabled={demo}
+                  onChange={(images, removed) => setVariantImages(v.color, images, removed)}
+                />
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="pa-card pa-form-card" aria-labelledby="f-var">

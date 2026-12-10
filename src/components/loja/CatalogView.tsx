@@ -12,6 +12,7 @@ import {
   SIZES,
   type ColorSlug,
   type Product,
+  productColors,
 } from "@/lib/loja/catalog";
 import { ProductCard } from "./ProductCard";
 import { ChevronDown, FilterIcon } from "./icons";
@@ -82,7 +83,7 @@ export function CatalogView({ category }: { category: CatSlug }) {
       (p) =>
         (!f.tipo.length || f.tipo.includes(p.category)) &&
         (!f.colecao.length || f.colecao.some((c) => p.collections.includes(c as Product["collections"][number]))) &&
-        (!f.cor.length || f.cor.includes(p.color)) &&
+        (!f.cor.length || productColors(p).some((c) => f.cor.includes(c))) &&
         (!f.tamanho.length || f.tamanho.some((s) => p.sizes?.includes(s))) &&
         (!f.preco.length || PRICES.some((r) => f.preco.includes(r.id) && r.test(p))) &&
         (!f.desconto.length || DISCOUNTS.some((r) => f.desconto.includes(r.id) && r.test(p))),
