@@ -149,7 +149,3 @@ values
   ('water-bottle-ghost', 'Garrafa Ghost', 'Um cinza sutil que se move como fumaça.', 'acessorios', array[]::text[], 'cinza', 129.00, null, false, array[]::text[], '{"material":"100% aço inoxidável. Livre de BPA.","care":"Lavar à mão. Não colocar na lava-louças nem no freezer.","warranty":"Garantia vitalícia na vedação da tampa."}'::jsonb, array['/loja/water-bottle-ghost-1.webp', '/loja/water-bottle-ghost-2.webp']::text[], array['football-concrete']::text[], 'active', 11, '2026-06-10T12:00:00-03:00'),
   ('classic-duffel', 'Bolsa Classic Duffel', 'Visual vintage na medida certa, disponível em 4 combinações de cores.', 'acessorios', array['lancamentos']::text[], 'marinho', 349.00, null, true, array[]::text[], '{}'::jsonb, array['/loja/classic-duffel-1.webp', '/loja/classic-duffel-2.webp', '/loja/classic-duffel-3.webp', '/loja/classic-duffel-4.webp']::text[], array[]::text[], 'active', 12, '2026-11-25T12:00:00-03:00')
 on conflict (slug) do nothing;
-(node:633) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/NXU/src/lib/loja/catalog.ts is not specified and it doesn't parse as CommonJS.
-Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /home/user/NXU/package.json.
-(Use `node --trace-warnings ...` to show where the warning was created)
