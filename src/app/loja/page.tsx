@@ -111,7 +111,7 @@ export default async function LojaHome() {
             a dia.
           </Reveal>
           <Reveal delay={0.3} y={12}>
-            <LinkButton href="/loja/sobre" variant="ghost-light" cursor="view">
+            <LinkButton href="/loja/sobre" variant="ghost-light" cursor="">
               Conheça a NXU
             </LinkButton>
           </Reveal>
