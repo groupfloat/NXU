@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { cardImages, categoryLabel, formatPrice, PRODUCTS } from "@/lib/loja/catalog";
+import { cardImages, categoryLabel, formatPrice } from "@/lib/loja/catalog";
 import { useStore } from "./StoreProvider";
 import { CloseIcon, SearchIcon } from "./icons";
 
@@ -16,7 +16,7 @@ const norm = (s: string) =>
 const SUGGESTIONS = ["Camisa", "Legging", "Bola", "Garrafa", "Bolsa"];
 
 export function SearchOverlay() {
-  const { searchOpen, setSearchOpen } = useStore();
+  const { searchOpen, setSearchOpen, products } = useStore();
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -33,8 +33,8 @@ export function SearchOverlay() {
 
   const term = norm(q.trim());
   const results = term
-    ? PRODUCTS.filter((p) => norm(`${p.name} ${categoryLabel(p.category)} ${p.description}`).includes(term))
-    : PRODUCTS.filter((p) => p.isNew);
+    ? products.filter((p) => norm(`${p.name} ${categoryLabel(p.category)} ${p.description}`).includes(term))
+    : products.filter((p) => p.isNew);
   const ti = searchOpen ? 0 : -1;
   const close = () => setSearchOpen(false);
 

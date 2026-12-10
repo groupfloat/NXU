@@ -3,15 +3,16 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/loja/ProductCard";
 import { ProductView } from "@/components/loja/ProductView";
 import { SectionHead } from "@/components/loja/SectionHead";
-import { categoryLabel, getProduct, productImage, PRODUCTS } from "@/lib/loja/catalog";
+import { categoryLabel, getProduct, productImage } from "@/lib/loja/catalog";
+import { getCatalog } from "@/lib/loja/data";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getCatalog()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/loja/produto/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const p = getProduct(slug);
+  const p = getProduct(await getCatalog(), slug);
   if (!p) return {};
   return {
     title: p.name,
@@ -23,11 +24,12 @@ export async function generateMetadata(props: PageProps<"/loja/produto/[slug]">)
 
 export default async function ProdutoPage(props: PageProps<"/loja/produto/[slug]">) {
   const { slug } = await props.params;
-  const product = getProduct(slug);
+  const products = await getCatalog();
+  const product = getProduct(products, slug);
   if (!product) notFound();
 
-  const more = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
-  const look = (product.completeTheLook ?? []).map(getProduct).filter((p) => !!p);
+  const more = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+  const look = (product.completeTheLook ?? []).map((s) => getProduct(products, s)).filter((p) => !!p);
 
   return (
     <>

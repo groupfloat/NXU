@@ -9,13 +9,13 @@ import {
   COLORS,
   discountPct,
   isOnSale,
-  PRODUCTS,
   SIZES,
   type ColorSlug,
   type Product,
 } from "@/lib/loja/catalog";
 import { ProductCard } from "./ProductCard";
 import { ChevronDown, FilterIcon } from "./icons";
+import { useStore } from "./StoreProvider";
 import { Reveal } from "@/components/Reveal";
 
 type CatSlug = (typeof CATEGORIES)[number]["slug"];
@@ -54,6 +54,7 @@ const EMPTY: Filters = { tipo: [], colecao: [], cor: [], tamanho: [], preco: [],
 
 export function CatalogView({ category }: { category: CatSlug }) {
   const params = useSearchParams();
+  const { products } = useStore();
   const [filters, setFilters] = useState<Filters>(() => ({ ...EMPTY, colecao: params.getAll("colecao") }));
   const [sort, setSort] = useState<SortId>("relevancia");
   const [sortOpen, setSortOpen] = useState(false);
@@ -69,10 +70,10 @@ export function CatalogView({ category }: { category: CatSlug }) {
 
   const base = useMemo(
     () =>
-      PRODUCTS.filter((p) =>
+      products.filter((p) =>
         category === "todos" ? true : category === "sale" ? isOnSale(p) : p.category === category,
       ),
-    [category],
+    [category, products],
   );
 
   const list = useMemo(() => {

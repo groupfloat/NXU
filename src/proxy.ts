@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
   }
   if (user && isLogin) {
     const to = request.nextUrl.clone();
-    to.pathname = "/admin/waitlist";
+    to.pathname = "/admin/produtos";
     to.search = "";
     return NextResponse.redirect(to);
   }

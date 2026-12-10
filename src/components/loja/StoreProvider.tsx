@@ -1,10 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { Product } from "@/lib/loja/catalog";
 
 export type CartLine = { slug: string; size: string | null; qty: number };
 
 type Store = {
+  /** Produtos ativos, carregados no servidor pelo layout da loja. */
+  products: Product[];
+  getProduct: (slug: string) => Product | undefined;
   cart: CartLine[];
   favorites: string[];
   cartCount: number;
@@ -33,7 +37,7 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function StoreProvider({ products, children }: { products: Product[]; children: React.ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -87,11 +91,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setFavorites((f) => (f.includes(slug) ? f.filter((s) => s !== slug) : [...f, slug]));
   }, []);
 
+  const bySlug = useMemo(() => new Map(products.map((p) => [p.slug, p])), [products]);
+  // Itens que saíram do catálogo (arquivados no admin) somem da sacola.
+  const liveCart = useMemo(() => cart.filter((l) => bySlug.has(l.slug)), [cart, bySlug]);
+
   const value = useMemo<Store>(
     () => ({
-      cart,
+      products,
+      getProduct: (slug) => bySlug.get(slug),
+      cart: liveCart,
       favorites,
-      cartCount: cart.reduce((n, l) => n + l.qty, 0),
+      cartCount: liveCart.reduce((n, l) => n + l.qty, 0),
       addToCart,
       setQty,
       removeFromCart,
@@ -103,7 +113,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       searchOpen,
       setSearchOpen,
     }),
-    [cart, favorites, addToCart, setQty, removeFromCart, toggleFavorite, cartOpen, searchOpen],
+    [products, bySlug, liveCart, favorites, addToCart, setQty, removeFromCart, toggleFavorite, cartOpen, searchOpen],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

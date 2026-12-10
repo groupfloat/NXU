@@ -7,6 +7,7 @@ import { StoreHeader } from "@/components/loja/StoreHeader";
 import { StoreFooter } from "@/components/loja/StoreFooter";
 import { CartDrawer } from "@/components/loja/CartDrawer";
 import { SearchOverlay } from "@/components/loja/SearchOverlay";
+import { getCatalog } from "@/lib/loja/data";
 import "./loja.css";
 
 export const metadata: Metadata = {
@@ -17,11 +18,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function LojaLayout({ children }: { children: React.ReactNode }) {
+export default async function LojaLayout({ children }: { children: React.ReactNode }) {
+  const products = await getCatalog();
   return (
     <MotionProvider>
       <PrivacyProvider>
-        <StoreProvider>
+        <StoreProvider products={products}>
           <div className="lj">
             <StoreHeader />
             <main>{children}</main>

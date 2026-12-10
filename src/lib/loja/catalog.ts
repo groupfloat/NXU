@@ -1,13 +1,15 @@
 /**
- * Catálogo da loja NXU.
+ * Catálogo da loja NXU: tipos, constantes e utilitários.
  *
- * Dados estáticos enquanto não há backend de e-commerce. As imagens em /public/loja
- * são provisórias (vindas do template de referência): troque pelos produtos reais
- * mantendo o padrão `/loja/<slug>-<n>.webp` (proporção 4:5, fundo neutro).
+ * Os produtos vêm do Supabase (tabela public.nxu_products, gerenciada em /admin/produtos).
+ * STATIC_PRODUCTS é o catálogo de origem: serve de fallback enquanto o banco não está
+ * configurado e é a base do seed da migração.
  */
 
-export type CategorySlug = "camisas" | "leggings" | "acessorios";
-export type CollectionSlug = "mais-vendidos" | "lancamentos";
+export const CATEGORY_SLUGS = ["camisas", "leggings", "acessorios"] as const;
+export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
+export const COLLECTION_SLUGS = ["mais-vendidos", "lancamentos"] as const;
+export type CollectionSlug = (typeof COLLECTION_SLUGS)[number];
 
 export type Product = {
   slug: string;
@@ -22,8 +24,8 @@ export type Product = {
   isNew?: boolean;
   sizes?: string[];
   details?: { material?: string; care?: string; warranty?: string };
-  /** Quantidade de imagens em /public/loja/<slug>-<n>.webp */
-  images: number;
+  /** URLs das fotos, na ordem: a 1ª é a principal do card, a 2ª aparece no hover. */
+  images: string[];
   /** Produtos sugeridos em "Complete o look". */
   completeTheLook?: string[];
   /** Data de entrada no catálogo (ordenação "Mais recentes"). */
@@ -75,7 +77,9 @@ const steel = {
   warranty: "Garantia vitalícia na vedação da tampa.",
 };
 
-export const PRODUCTS: Product[] = [
+type SeedProduct = Omit<Product, "images"> & { images: number };
+
+const SEED: SeedProduct[] = [
   {
     slug: "legging-canyon",
     name: "Legging Canyon",
@@ -258,14 +262,24 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const getProduct = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
+/** Catálogo de origem com as fotos de /public/loja/<slug>-<n>.webp. */
+export const STATIC_PRODUCTS: Product[] = SEED.map((p) => ({
+  ...p,
+  images: Array.from({ length: p.images }, (_, i) => `/loja/${p.slug}-${i + 1}.webp`),
+}));
 
-export const productImage = (p: Pick<Product, "slug">, n: number) => `/loja/${p.slug}-${n}.webp`;
+/** Foto usada quando um produto ainda não tem nenhuma. */
+export const PLACEHOLDER_IMAGE = "/loja/placeholder.webp";
+
+export const getProduct = (list: Product[], slug: string) => list.find((p) => p.slug === slug);
+
+/** n começa em 1. */
+export const productImage = (p: Pick<Product, "images">, n: number) => p.images[n - 1] ?? PLACEHOLDER_IMAGE;
 
 /** Imagem principal do card (vista frontal) e a de hover. */
-export const cardImages = (p: Product) => ({
-  main: productImage(p, 1),
-  hover: p.images >= 2 ? productImage(p, 2) : null,
+export const cardImages = (p: Pick<Product, "images">) => ({
+  main: p.images[0] ?? PLACEHOLDER_IMAGE,
+  hover: p.images[1] ?? null,
 });
 
 export const isOnSale = (p: Product) => !!p.compareAt && p.compareAt > p.price;
@@ -273,9 +287,9 @@ export const isOnSale = (p: Product) => !!p.compareAt && p.compareAt > p.price;
 export const discountPct = (p: Product) =>
   isOnSale(p) ? Math.round((1 - p.price / (p.compareAt as number)) * 100) : 0;
 
-export const byCollection = (c: CollectionSlug) => PRODUCTS.filter((p) => p.collections.includes(c));
+export const byCollection = (list: Product[], c: CollectionSlug) => list.filter((p) => p.collections.includes(c));
 
-export const saleProducts = () => PRODUCTS.filter(isOnSale);
+export const saleProducts = (list: Product[]) => list.filter(isOnSale);
 
 export const categoryLabel = (c: CategorySlug) =>
   c === "camisas" ? "Camisas" : c === "leggings" ? "Leggings" : "Acessórios";

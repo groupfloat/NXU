@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { site } from "@/config/site";
 import { track } from "@/lib/analytics";
-import { cardImages, formatPrice, FREE_SHIPPING_FROM, getProduct } from "@/lib/loja/catalog";
+import { cardImages, formatPrice, FREE_SHIPPING_FROM } from "@/lib/loja/catalog";
 import { LinkButton } from "./LinkButton";
 import { useStore } from "./StoreProvider";
 import { CloseIcon, MinusIcon, PlusIcon } from "./icons";
 
 export function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, setQty, removeFromCart, cartCount } = useStore();
+  const { cart, cartOpen, setCartOpen, setQty, removeFromCart, cartCount, getProduct } = useStore();
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 

@@ -6,6 +6,7 @@ import { StoreHero } from "@/components/loja/StoreHero";
 import { StoreFrame } from "@/components/loja/StoreFrame";
 import { LinkButton } from "@/components/loja/LinkButton";
 import { byCollection, discountPct, formatPrice, FREE_SHIPPING_FROM, saleProducts } from "@/lib/loja/catalog";
+import { getCatalog } from "@/lib/loja/data";
 
 const CATEGORY_TILES = [
   { href: "/loja/categoria/acessorios", label: "Acessórios", n: "01", img: "/loja/cat-acessorios.webp" },
@@ -13,11 +14,12 @@ const CATEGORY_TILES = [
   { href: "/loja/categoria/sale", label: "Sale", n: "03", img: "/loja/cat-sale.webp" },
 ];
 
-export default function LojaHome() {
-  const best = byCollection("mais-vendidos").slice(0, 4);
-  const fresh = byCollection("lancamentos").slice(0, 4);
-  const sale = saleProducts().slice(0, 3);
-  const maxOff = Math.max(0, ...saleProducts().map(discountPct));
+export default async function LojaHome() {
+  const products = await getCatalog();
+  const best = byCollection(products, "mais-vendidos").slice(0, 4);
+  const fresh = byCollection(products, "lancamentos").slice(0, 4);
+  const sale = saleProducts(products).slice(0, 3);
+  const maxOff = Math.max(0, ...saleProducts(products).map(discountPct));
   const ship = `Frete grátis acima de ${formatPrice(FREE_SHIPPING_FROM).replace(",00", "")}`;
   const ticker = [ship, "Troca grátis em 30 dias", "3x sem juros", "NXU — Next You"];
 

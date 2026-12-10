@@ -1,10 +1,22 @@
 import type { NextConfig } from "next";
 
+/** Fotos enviadas pelo admin ficam no Storage público do Supabase. */
+const supabaseHost = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 92],
+    remotePatterns: supabaseHost
+      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/nxu-produtos/**" }]
+      : [],
   },
   async headers() {
     return [

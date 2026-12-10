@@ -1,12 +1,11 @@
 "use client";
 
-import { getProduct } from "@/lib/loja/catalog";
 import { LinkButton } from "./LinkButton";
 import { ProductCard } from "./ProductCard";
 import { useStore } from "./StoreProvider";
 
 export function FavoritesView() {
-  const { favorites } = useStore();
+  const { favorites, getProduct } = useStore();
   const list = favorites.map(getProduct).filter((p) => !!p);
   return (
     <div className="lj-catalog">

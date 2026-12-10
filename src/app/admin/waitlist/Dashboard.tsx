@@ -75,6 +75,9 @@ export function Dashboard({ email, stats, rows, filters, page, pages, filteredTo
             <Logo className="admin-logo" /> <span>Waitlist</span>
           </Link>
           <div className="adm-bar__right">
+            <Link href="/admin/produtos" className="admin-btn admin-btn--sm">
+              Produtos
+            </Link>
             <span className="adm-email">{email}</span>
             <form action={signOut}>
               <button className="admin-btn admin-btn--sm">Sair</button>

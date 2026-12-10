@@ -22,7 +22,7 @@ export default function AdminLogin() {
       setError("E-mail ou senha inválidos.");
       return;
     }
-    router.replace("/admin/waitlist");
+    router.replace("/admin/produtos");
     router.refresh();
   }
 

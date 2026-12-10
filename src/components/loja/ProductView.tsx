@@ -25,7 +25,7 @@ export function ProductView({ product, look }: { product: Product; look: Product
   const [qty, setQty] = useState(1);
   const [sizeError, setSizeError] = useState(false);
   const [active, setActive] = useState(0);
-  const imgs = Array.from({ length: product.images }, (_, i) => productImage(product, i + 1));
+  const imgs = product.images.length ? product.images : [productImage(product, 1)];
   const refs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Destaca a miniatura da foto que está na tela.
