@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 /** Protege /admin/*: renova a sessão do Supabase e exige login. A checagem de admin acontece na página (RLS). */
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = supabaseUrl();
+  const anon = supabaseAnonKey();
   const isLogin = request.nextUrl.pathname.startsWith("/admin/login");
 
   let response = NextResponse.next({ request });

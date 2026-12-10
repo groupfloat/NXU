@@ -1,8 +1,9 @@
+import { supabaseUrl } from "@/lib/supabase/env";
 /** Fotos de produto no Supabase Storage (bucket público criado pela migração de produtos). */
 export const PHOTO_BUCKET = "nxu-produtos";
 
 const publicPrefix = () => {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const base = supabaseUrl();
   return base ? `${base.replace(/\/$/, "")}/storage/v1/object/public/${PHOTO_BUCKET}/` : null;
 };
 

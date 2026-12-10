@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import { normalizeSupabaseUrl } from "./src/lib/supabase/env";
 
 /** Fotos enviadas pelo admin ficam no Storage público do Supabase. */
 const supabaseHost = (() => {
   try {
-    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+    return new URL(normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)).hostname;
   } catch {
     return null;
   }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabaseUrl } from "@/lib/supabase/env";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { Logo } from "@/components/Logo";
 
@@ -26,7 +27,7 @@ export default function AdminLogin() {
           : code === "invalid_credentials"
             ? "E-mail ou senha inválidos."
             : error.status === 0 || /fetch/i.test(error.message)
-              ? "Não foi possível falar com o Supabase. Confira as variáveis do projeto na Vercel."
+              ? `Não foi possível falar com o Supabase em ${supabaseUrl() || "(URL vazia)"}. Confira NEXT_PUBLIC_SUPABASE_URL na Vercel.`
               : `Não foi possível entrar (${code ?? error.status ?? "erro"}).`,
       );
       return;

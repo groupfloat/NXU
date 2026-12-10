@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { supabaseAnonKey, supabaseConfigured, supabaseUrl } from "@/lib/supabase/env";
 import {
   CATEGORY_SLUGS,
   COLLECTION_SLUGS,
@@ -70,7 +71,7 @@ export function rowToProduct(r: ProductRow): Product {
   };
 }
 
-const configured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+const configured = supabaseConfigured;
 
 /**
  * Produtos ativos da loja. Usa o banco quando o Supabase está configurado e a tabela existe;
@@ -79,7 +80,7 @@ const configured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process
 export const getCatalog = cache(async (): Promise<Product[]> => {
   if (!configured()) return STATIC_PRODUCTS;
   try {
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    const supabase = createClient(supabaseUrl(), supabaseAnonKey(), {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
         fetch: (input, init) => fetch(input, { ...init, next: { tags: [CATALOG_TAG], revalidate: CATALOG_TTL } }),
