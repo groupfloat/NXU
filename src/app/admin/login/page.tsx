@@ -19,7 +19,16 @@ export default function AdminLogin() {
     const { error } = await createBrowserSupabase().auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      setError("E-mail ou senha inválidos.");
+      const code = (error as { code?: string }).code;
+      setError(
+        code === "email_not_confirmed"
+          ? "E-mail ainda não confirmado. No Supabase, confirme o usuário em Authentication → Users."
+          : code === "invalid_credentials"
+            ? "E-mail ou senha inválidos."
+            : error.status === 0 || /fetch/i.test(error.message)
+              ? "Não foi possível falar com o Supabase. Confira as variáveis do projeto na Vercel."
+              : `Não foi possível entrar (${code ?? error.status ?? "erro"}).`,
+      );
       return;
     }
     router.replace("/admin/produtos");
