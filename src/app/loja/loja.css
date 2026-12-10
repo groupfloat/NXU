@@ -1240,6 +1240,11 @@
   background: var(--lj-frame);
   overflow: hidden;
 }
+/* Preenche o quadro sem distorcer: corta as sobras em vez de esticar a foto. */
+.lj-pdp__shot img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
 .lj-pdp__thumbs {
   position: sticky;
   bottom: 28px;

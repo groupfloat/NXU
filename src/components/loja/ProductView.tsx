@@ -202,7 +202,7 @@ export function ProductView({ product, look }: { product: Product; look: Product
               refs.current[i] = el;
             }}
           >
-            <Image src={src} alt={`${product.name} — foto ${i + 1}`} fill priority={i === 0} sizes="(max-width: 809px) 100vw, 50vw" className="lj-cover" />
+            <Image src={src} alt={`${product.name} — foto ${i + 1}`} fill priority={i === 0} sizes="(max-width: 809px) 100vw, max(50vw, 80vh)" />
           </div>
         ))}
         {imgs.length > 1 ? (
