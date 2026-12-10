@@ -15,7 +15,7 @@ export function StoreFrame({
   className = "",
   priority,
   zoom = 1.06,
-  cursor = "view",
+  cursor = null,
   children,
 }: {
   src: string;
