@@ -19,3 +19,6 @@ export function storagePathFromUrl(url: string): string | null {
 export const PHOTO_MAX_SIDE = 2000;
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/webp", "image/jpeg", "image/png", "image/avif"];
+
+/** Imagem aceita no site: arquivo do próprio site (/loja/...) ou foto do bucket. */
+export const isAllowedImage = (url: string) => url.startsWith("/loja/") || storagePathFromUrl(url) !== null;

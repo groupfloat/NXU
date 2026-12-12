@@ -14,6 +14,8 @@ import {
   type ColorSlug,
   type Product,
 } from "./catalog";
+import { DEFAULT_CONTENT, normalizeContent, type StoreContent } from "./content";
+import { isAllowedImage } from "./photos";
 
 /** Tag do cache do catálogo: o admin a invalida ao salvar um produto. */
 export const CATALOG_TAG = "nxu-catalog";
@@ -128,5 +130,34 @@ export const getCatalog = cache(async (): Promise<Product[]> => {
   } catch (e) {
     console.error("[loja] falha ao ler o catálogo, usando o estático:", e);
     return STATIC_PRODUCTS;
+  }
+});
+
+/** Tag do cache dos banners da loja: o admin a invalida ao salvar. */
+export const CONTENT_TAG = "nxu-store-content";
+export const CONTENT_KEY = "loja";
+
+/**
+ * Slides e banners da home. Sem Supabase, sem a tabela (migração 20261212 pendente) ou sem nada
+ * salvo, usa o conteúdo padrão (as imagens originais em /public/loja).
+ */
+export const getStoreContent = cache(async (): Promise<StoreContent> => {
+  if (!configured()) return DEFAULT_CONTENT;
+  try {
+    const supabase = createClient(supabaseUrl(), supabaseAnonKey(), {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, next: { tags: [CONTENT_TAG], revalidate: CATALOG_TTL } }),
+      },
+    });
+    const { data, error } = await supabase.from("nxu_site_content").select("data").eq("key", CONTENT_KEY).maybeSingle();
+    if (error) {
+      console.error("[loja] banners do banco indisponíveis, usando o padrão:", error.message);
+      return DEFAULT_CONTENT;
+    }
+    return data ? normalizeContent(data.data, isAllowedImage) : DEFAULT_CONTENT;
+  } catch (e) {
+    console.error("[loja] falha ao ler os banners, usando o padrão:", e);
+    return DEFAULT_CONTENT;
   }
 });

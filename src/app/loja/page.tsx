@@ -6,16 +6,11 @@ import { StoreHero } from "@/components/loja/StoreHero";
 import { StoreFrame } from "@/components/loja/StoreFrame";
 import { LinkButton } from "@/components/loja/LinkButton";
 import { byCollection, discountPct, formatPrice, FREE_SHIPPING_FROM, saleProducts } from "@/lib/loja/catalog";
-import { getCatalog } from "@/lib/loja/data";
-
-const CATEGORY_TILES = [
-  { href: "/loja/categoria/acessorios", label: "Acessórios", n: "01", img: "/loja/cat-acessorios.webp" },
-  { href: "/loja/categoria/camisas", label: "Camisas", n: "02", img: "/loja/cat-camisas.webp" },
-  { href: "/loja/categoria/sale", label: "Sale", n: "03", img: "/loja/cat-sale.webp" },
-];
+import { getCatalog, getStoreContent } from "@/lib/loja/data";
+import { titleLines } from "@/lib/loja/content";
 
 export default async function LojaHome() {
-  const products = await getCatalog();
+  const [products, content] = await Promise.all([getCatalog(), getStoreContent()]);
   const best = byCollection(products, "mais-vendidos").slice(0, 4);
   const fresh = byCollection(products, "lancamentos").slice(0, 4);
   const sale = saleProducts(products).slice(0, 3);
@@ -25,7 +20,7 @@ export default async function LojaHome() {
 
   return (
     <>
-      <StoreHero />
+      <StoreHero slides={content.slides} />
 
       <div className="lj-marquee" data-tone="dark" aria-label={`${ship}. Troca grátis em 30 dias. 3x sem juros.`}>
         <div className="lj-marquee__track" aria-hidden="true">
@@ -60,12 +55,12 @@ export default async function LojaHome() {
 
       <section className="lj-section">
         <div className="lj-grid lj-grid--3 lj-tiles">
-          {CATEGORY_TILES.map((c, i) => (
+          {content.tiles.map((c, i) => (
             <Reveal key={c.href} y={40} blur={false} amount={0.15} duration={1.3} delay={i * 0.1}>
               <Link href={c.href} className="lj-tile">
-                <StoreFrame src={c.img} sizes="(max-width: 809px) 100vw, 33vw" className="lj-tile__frame">
+                <StoreFrame src={c.image} focus={c.focus} sizes="(max-width: 809px) 100vw, 33vw" className="lj-tile__frame">
                   <span className="lj-tile__shade" />
-                  <span className="lj-tile__n eyebrow">{c.n}</span>
+                  <span className="lj-tile__n eyebrow">{String(i + 1).padStart(2, "0")}</span>
                   <span className="lj-tile__label">
                     {c.label}
                     <span className="btn__arrow" aria-hidden="true">
@@ -94,22 +89,28 @@ export default async function LojaHome() {
       </section>
 
       <section className="lj-story" data-tone="dark" aria-labelledby="lj-story-title">
-        <StoreFrame src="/loja/historia.webp" sizes="100vw" className="lj-story__bg" zoom={1.1} cursor={null} />
+        <StoreFrame src={content.story.image} focus={content.story.focus} sizes="100vw" className="lj-story__bg" zoom={1.1} cursor={null} />
         <div className="lj-story__shade" />
         <div className="lj-story__content">
-          <Reveal as="p" className="eyebrow lj-story__eyebrow" y={10}>
-            Nossa história
-          </Reveal>
+          {content.story.eyebrow ? (
+            <Reveal as="p" className="eyebrow lj-story__eyebrow" y={10}>
+              {content.story.eyebrow}
+            </Reveal>
+          ) : null}
           <Reveal as="h2" className="lj-title" delay={0.1}>
             <span id="lj-story-title">
-              <span className="line">Da rua</span>
-              <span className="line">para o jogo.</span>
+              {titleLines(content.story.title).map((l, i) => (
+                <span key={i} className="line">
+                  {l}
+                </span>
+              ))}
             </span>
           </Reveal>
-          <Reveal as="p" className="lj-lead" delay={0.2}>
-            Nascida no concreto, nossa coleção de estreia é crua: doze peças que apagam a linha entre o dia de jogo e o dia
-            a dia.
-          </Reveal>
+          {content.story.text ? (
+            <Reveal as="p" className="lj-lead" delay={0.2}>
+              {content.story.text}
+            </Reveal>
+          ) : null}
           <Reveal delay={0.3} y={12}>
             <LinkButton href="/loja/sobre" variant="ghost-light" cursor="">
               Conheça a NXU
@@ -120,7 +121,7 @@ export default async function LojaHome() {
 
       <section className="lj-section lj-sale">
         <Reveal y={40} blur={false} amount={0.15} duration={1.3}>
-          <StoreFrame src="/loja/sale.webp" sizes="(max-width: 809px) 100vw, 60vw" className="lj-sale__media" />
+          <StoreFrame src={content.sale.image} focus={content.sale.focus} sizes="(max-width: 809px) 100vw, 60vw" className="lj-sale__media" />
         </Reveal>
         <div className="lj-sale__list">
           <SectionHead eyebrow={`Até ${maxOff}% off`} title="Sale" href="/loja/categoria/sale" linkLabel="Ver sale" />

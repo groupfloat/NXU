@@ -16,6 +16,7 @@ export function StoreFrame({
   priority,
   zoom = 1.06,
   cursor = null,
+  focus = "50% 50%",
   children,
 }: {
   src: string;
@@ -25,6 +26,8 @@ export function StoreFrame({
   priority?: boolean;
   zoom?: number;
   cursor?: string | null;
+  /** Ponto de foco da foto (object-position). */
+  focus?: string;
   children?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,7 +38,7 @@ export function StoreFrame({
   return (
     <div ref={ref} className={`frame ${className}`} data-cursor={cursor ?? undefined}>
       <m.div className="frame__media" style={reduce ? undefined : { scale }}>
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} style={{ objectFit: "cover" }} />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} style={{ objectFit: "cover", objectPosition: focus }} />
       </m.div>
       {children}
     </div>

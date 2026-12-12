@@ -44,6 +44,15 @@ export const IImage = (p: P) => (
     <path d="m4.5 17 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" />
   </svg>
 );
+export const ISlides = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="5" width="18" height="12" rx="2.5" />
+    <path d="m3.5 14 4.5-4 3.5 3 3-2.5 6 4.5" />
+    <circle cx="9" cy="20" r="0.6" />
+    <circle cx="12" cy="20" r="0.6" />
+    <circle cx="15" cy="20" r="0.6" />
+  </svg>
+);
 export const IUsers = (p: P) => (
   <svg {...base(p)}>
     <circle cx="9" cy="8.5" r="3" />

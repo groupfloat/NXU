@@ -306,6 +306,67 @@
   inset: 0;
   will-change: transform;
 }
+.lj-hero__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-apple);
+}
+.lj-hero__slide[data-active] {
+  opacity: 1;
+}
+.lj-hero__dots {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 4vh, 36px);
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+.lj-hero__dots button {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lj-hero__dots button::before,
+.lj-hero__dots span {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2px;
+  border-radius: 2px;
+}
+.lj-hero__dots button::before {
+  background: rgba(255, 255, 255, 0.35);
+}
+.lj-hero__dots span {
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.lj-hero__dots button[aria-current="true"] span {
+  animation: lj-hero-progress linear forwards;
+}
+.lj-hero__dots button[aria-current="true"][data-paused] span {
+  animation: none;
+  transform: scaleX(1);
+}
+.lj-hero__dots button:focus-visible {
+  outline: 1px solid var(--white);
+  outline-offset: 2px;
+}
+@keyframes lj-hero-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
 .lj-hero__shade {
   position: absolute;
   inset: 0;

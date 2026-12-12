@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminContext } from "@/lib/admin-products";
 import { CATEGORY_SLUGS, COLLECTION_SLUGS, COLORS, MAX_COLOR_VARIANTS } from "@/lib/loja/catalog";
 import { CATALOG_TAG, isMissingVariants, type ProductStatus } from "@/lib/loja/data";
-import { PHOTO_BUCKET, storagePathFromUrl } from "@/lib/loja/photos";
+import { isAllowedImage, PHOTO_BUCKET, storagePathFromUrl } from "@/lib/loja/photos";
 
 export type ProductInput = {
   id?: string;
@@ -41,7 +41,7 @@ function refreshStore() {
   revalidatePath("/admin/produtos", "layout");
 }
 
-const isAllowedImage = (url: string) => url.startsWith("/loja/") || storagePathFromUrl(url) !== null;
+
 const VARIANTS_MIGRATION =
   "Para salvar mais de uma cor, aplique supabase/migrations/20261211000000_nxu_product_variants.sql no Supabase.";
 

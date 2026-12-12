@@ -3,31 +3,11 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { PHOTO_BUCKET, PHOTO_MAX_BYTES, PHOTO_MAX_SIDE, PHOTO_TYPES } from "@/lib/loja/photos";
+import { PHOTO_BUCKET, PHOTO_MAX_BYTES, PHOTO_TYPES } from "@/lib/loja/photos";
+import { extOf, optimize } from "./upload";
 import { IStar, ITrash, IUpload } from "./icons";
 
 type Uploading = { key: string; name: string; preview: string; error?: string };
-
-/** Redimensiona para no máximo PHOTO_MAX_SIDE e converte para WebP de alta qualidade. */
-async function optimize(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const w = Math.round(bitmap.width * scale);
-  const h = Math.round(bitmap.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas indisponível");
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/webp", 0.9));
-  // Navegadores sem encoder WebP devolvem PNG: nesse caso mantém o arquivo original.
-  return blob && blob.type === "image/webp" ? blob : file;
-}
-
-const extOf = (type: string) => (type === "image/jpeg" ? "jpg" : type.split("/")[1] ?? "webp");
 
 export function PhotoManager({
   images,

@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { Logo } from "@/components/Logo";
 import { Reveal } from "@/components/Reveal";
 import { StoreFrame } from "@/components/loja/StoreFrame";
+import { getStoreContent } from "@/lib/loja/data";
 
 export const metadata: Metadata = { title: "Sobre", alternates: { canonical: "/loja/sobre" } };
 
@@ -13,15 +14,17 @@ const STOCKISTS = [
   ["Casa Sul", "Porto Alegre"],
 ];
 
-export default function SobrePage() {
+export default async function SobrePage() {
+  const { about } = await getStoreContent();
   const handle = site.instagramUrl.replace(/\/$/, "").split("/").pop();
   const insta = handle && !handle.includes(".") ? `@${handle}` : "Instagram";
   return (
     <div className="lj-about">
       <Reveal className="lj-about__media" y={40} blur={false} amount={0.1} duration={1.3}>
         <StoreFrame
-          src="/loja/sobre.webp"
-          alt="Casal com uniformes verdes caminhando numa estrada de terra"
+          src={about.image}
+          focus={about.focus}
+          alt="Foto da coleção NXU"
           priority
           sizes="(max-width: 809px) 100vw, 45vw"
           className="lj-about__frame"

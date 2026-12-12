@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { signOut } from "@/app/admin/actions";
 import { ToastProvider } from "./Toast";
-import { IBoard, IBox, ICollapse, IExternal, IHome, IImage, ILogout, IMenu, IPlus, ISearch, IUsers } from "./icons";
+import { IBoard, IBox, ICollapse, IExternal, IHome, IImage, ILogout, IMenu, IPlus, ISearch, ISlides, IUsers } from "./icons";
 
 export type ShellCategory = { slug: string; label: string; count: number; color: string };
 
@@ -23,6 +23,7 @@ const NAV = [
   { href: "/admin/produtos/lista", label: "Produtos", icon: IBox },
   { href: "/admin/produtos/quadro", label: "Quadro", icon: IBoard },
   { href: "/admin/produtos/fotos", label: "Fotos", icon: IImage },
+  { href: "/admin/produtos/banners", label: "Banners", icon: ISlides },
 ];
 
 export function AdminShell({ email, demo, total, categories, children }: Props) {
